@@ -31,7 +31,7 @@
   var MONTH_DATES = {
     '1月': '01.01 - 01.31', '2月': '02.01 - 02.28', '3月': '03.01 - 03.31',
     '4月': '04.01 - 04.30', '5月': '05.01 - 05.31', '6月': '06.01 - 06.28',
-    '7月': '06.29 - 08.02', '8月': '08.03 - 08.30', '9月': '08.31 - 10.04', '10月': '10.05 - 10.25'
+    '7月': '06.29 - 08.02', '8月': '08.03 - 08.30', '9月': '08.31 - 10.04', '10月': '10.05 - 10.25', '11月': '11.02 - 11.22'
   };
 
   function getData() {
@@ -813,23 +813,47 @@
     el.textContent = text;
   }
 
-  // Initial render
+  // Initial render - 动态重建周次/月份 option 列表并默认选中最新
+  var weekSelect = document.getElementById('week-selector');
+  var monthSelect = document.getElementById('month-selector');
+  if (window.DASHBOARD_ALL) {
+    if (weekSelect && DASHBOARD_ALL.allWeeks) {
+      weekSelect.innerHTML = '';
+      var weeksSorted = DASHBOARD_ALL.allWeeks.slice().reverse();
+      weeksSorted.forEach(function(w) {
+        var opt = document.createElement('option');
+        opt.value = w; opt.textContent = w;
+        if (w === DASHBOARD_ALL.currentWeek) opt.selected = true;
+        weekSelect.appendChild(opt);
+      });
+    }
+    if (monthSelect && DASHBOARD_ALL.allMonths) {
+      monthSelect.innerHTML = '';
+      var monthsSorted = DASHBOARD_ALL.allMonths.slice().reverse();
+      monthsSorted.forEach(function(m) {
+        var opt = document.createElement('option');
+        opt.value = m; opt.textContent = m;
+        if (m === DASHBOARD_ALL.allMonths[DASHBOARD_ALL.allMonths.length - 1]) opt.selected = true;
+        monthSelect.appendChild(opt);
+      });
+    }
+    if (DASHBOARD_ALL.currentWeek) currentKey = DASHBOARD_ALL.currentWeek;
+  }
   renderAll();
 
   // Week/Month selector
-  var weekSelect = document.getElementById('week-selector');
-  var monthSelect = document.getElementById('month-selector');
+  // (weekSelect / monthSelect 已在上方声明)
   var modeToggle = document.getElementById('mode-toggle');
 
   function switchMode(mode) {
     currentMode = mode;
     if (mode === 'weekly') {
-      currentKey = weekSelect ? weekSelect.value : '26W27';
+      currentKey = weekSelect ? weekSelect.value : (DASHBOARD_ALL.currentWeek || '26W27');
       if (monthSelect) monthSelect.style.display = 'none';
       if (weekSelect) weekSelect.style.display = '';
       if (modeToggle) modeToggle.textContent = '月度';
     } else {
-      currentKey = monthSelect ? monthSelect.value : '7月';
+      currentKey = monthSelect ? monthSelect.value : (DASHBOARD_ALL.allMonths ? DASHBOARD_ALL.allMonths[DASHBOARD_ALL.allMonths.length-1] : '7月');
       if (weekSelect) weekSelect.style.display = 'none';
       if (monthSelect) monthSelect.style.display = '';
       if (modeToggle) modeToggle.textContent = '周度';
